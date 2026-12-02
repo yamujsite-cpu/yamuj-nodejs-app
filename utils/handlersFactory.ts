@@ -2,6 +2,7 @@ import expressAsyncHandler from "express-async-handler";
 import { Model } from "mongoose";
 import apiError from "./appError.js";
 import { ERROR, SUCCESS } from "./statusTexts.js";
+import { sanitizeDocumentDescription } from "./sanitizeRichText.js";
 
 export const localizeDocument = (
   document: any,
@@ -19,7 +20,21 @@ export const localizeDocument = (
   return obj;
 };
 
-export const getAllDocuments = (Model: Model<any>, populate?: string | null) =>
+const serializeDocument = (
+  document: any,
+  locale: string,
+  sanitizeDescriptions = false,
+) =>
+  localizeDocument(
+    sanitizeDescriptions ? sanitizeDocumentDescription(document) : document,
+    locale,
+  );
+
+export const getAllDocuments = (
+  Model: Model<any>,
+  populate?: string | null,
+  sanitizeDescriptions = false,
+) =>
   expressAsyncHandler(async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
 
@@ -58,7 +73,7 @@ export const getAllDocuments = (Model: Model<any>, populate?: string | null) =>
     const documents = await query;
 
     const localizedDocuments = documents.map((document) =>
-      localizeDocument(document, locale),
+      serializeDocument(document, locale, sanitizeDescriptions),
     );
 
     const countDocuments = await Model.countDocuments(mongooseFilters);
@@ -87,6 +102,7 @@ export const getAllDocuments = (Model: Model<any>, populate?: string | null) =>
 export const getAllPublishedDocuments = (
   Model: Model<any>,
   populate?: string | null,
+  sanitizeDescriptions = false,
 ) =>
   expressAsyncHandler(async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
@@ -125,7 +141,7 @@ export const getAllPublishedDocuments = (
 
     const documents = await query;
     const localizedDocuments = documents.map((document) =>
-      localizeDocument(document, locale),
+      serializeDocument(document, locale, sanitizeDescriptions),
     );
     const countDocuments = await Model.countDocuments(mongooseFilters);
 
@@ -148,6 +164,7 @@ export const getAllPublishedDocuments = (
 export const getSingleDocument = (
   Model: Model<any>,
   populate?: string | null,
+  sanitizeDescriptions = false,
 ) =>
   expressAsyncHandler(async (req, res, next) => {
     const { id } = req.params;
@@ -172,7 +189,11 @@ export const getSingleDocument = (
       return next(error);
     }
 
-    const localizedDocument = localizeDocument(document, locale);
+    const localizedDocument = serializeDocument(
+      document,
+      locale,
+      sanitizeDescriptions,
+    );
 
     res.status(200).json({
       status: SUCCESS,
@@ -190,6 +211,7 @@ export const getSingleDocument = (
 export const getSingleDocumentWithPublicationQuery = (
   Model: Model<any>,
   populate?: string | null,
+  sanitizeDescriptions = false,
 ) =>
   expressAsyncHandler(async (req, res, next) => {
     const { id } = req.params;
@@ -217,7 +239,7 @@ export const getSingleDocumentWithPublicationQuery = (
     res.status(200).json({
       status: SUCCESS,
       message: "Document retrieved successfully",
-      data: { document: localizeDocument(document, locale) },
+      data: { document: serializeDocument(document, locale, sanitizeDescriptions) },
     });
   });
 
@@ -225,6 +247,7 @@ export const getSingleDocumentWithPublicationQuery = (
 export const getSinglePublishedDocument = (
   Model: Model<any>,
   populate?: string | null,
+  sanitizeDescriptions = false,
 ) =>
   expressAsyncHandler(async (req, res, next) => {
     const { id } = req.params;
@@ -246,11 +269,11 @@ export const getSinglePublishedDocument = (
     res.status(200).json({
       status: SUCCESS,
       message: "Document retrieved successfully",
-      data: { document: localizeDocument(document, locale) },
+      data: { document: serializeDocument(document, locale, sanitizeDescriptions) },
     });
   });
 
-export const createDocument = (Model: Model<any>) =>
+export const createDocument = (Model: Model<any>, sanitizeDescriptions = false) =>
   expressAsyncHandler(async (req, res) => {
     const document = await Model.create(req.body);
 
@@ -258,12 +281,12 @@ export const createDocument = (Model: Model<any>) =>
       status: SUCCESS,
       message: "Document created successfully",
       data: {
-        document,
+        document: sanitizeDescriptions ? sanitizeDocumentDescription(document) : document,
       },
     });
   });
 
-export const updateDocument = (Model: Model<any>) =>
+export const updateDocument = (Model: Model<any>, sanitizeDescriptions = false) =>
   expressAsyncHandler(async (req, res, next) => {
     const { id } = req.params;
 
@@ -282,7 +305,7 @@ export const updateDocument = (Model: Model<any>) =>
       status: SUCCESS,
       message: "Document updated successfully",
       data: {
-        document,
+        document: sanitizeDescriptions ? sanitizeDocumentDescription(document) : document,
       },
     });
   });

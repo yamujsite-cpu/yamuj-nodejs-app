@@ -15,6 +15,8 @@ import {
   getSingleBlogValidator,
   updateBlogValidator,
 } from "./blogValidator.js";
+import { sanitizeDescriptionMiddleware } from "../../utils/sanitizeRichText.js";
+import { validateBlogUpdatePayload } from "../../utils/validateSafeUpdate.js";
 
 const router = Router();
 
@@ -24,6 +26,7 @@ router
   .post(
     protectRoutes,
     allowedTo("admin"),
+    sanitizeDescriptionMiddleware,
     createBlogValidator,
     createBlog,
   );
@@ -47,6 +50,8 @@ router
   .put(
     protectRoutes,
     allowedTo("admin"),
+    validateBlogUpdatePayload,
+    sanitizeDescriptionMiddleware,
     updateBlogValidator,
     updateBlog,
   )

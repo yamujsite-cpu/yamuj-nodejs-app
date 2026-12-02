@@ -16,6 +16,8 @@ import {
   getSingleProjectValidator,
   updateProjectValidator,
 } from "./projectValidator.js";
+import { sanitizeDescriptionMiddleware } from "../../utils/sanitizeRichText.js";
+import { validateProjectUpdatePayload } from "../../utils/validateSafeUpdate.js";
 
 const router = Router();
 
@@ -26,6 +28,7 @@ router
     protectRoutes,
     allowedTo("admin"),
     parseMultipartForm,
+    sanitizeDescriptionMiddleware,
     createProjectValidator,
     createProject,
   );
@@ -50,6 +53,8 @@ router
     protectRoutes,
     allowedTo("admin"),
     parseMultipartForm,
+    validateProjectUpdatePayload,
+    sanitizeDescriptionMiddleware,
     updateProjectValidator,
     updateProject,
   )

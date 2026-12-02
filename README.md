@@ -127,7 +127,7 @@ EMAIL_SENDER=Yamuj
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18+ recommended)
+- [Node.js](https://nodejs.org/) (22.12.0+ required)
 - [Yarn](https://yarnpkg.com/) or `npm`
 
 ### Installation
